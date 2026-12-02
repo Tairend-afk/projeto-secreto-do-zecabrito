@@ -732,9 +732,6 @@ window.TV90_SERIES = {
    "A_HKq4NAkHE",
    "ZFYEGQsq97s"
   ],
-  "TV CULTURA ENTRANDO NO AR EM": [
-   "YYzoxNucQPU"
-  ],
   "UM DIA DE CRIANÇA": [
    "6Q41iDhYVO0"
   ],
