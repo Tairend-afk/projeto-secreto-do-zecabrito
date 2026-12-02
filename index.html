@@ -5262,6 +5262,7 @@ function videoEligible(v, mode) {
   if (v && v.c90) return true;
   if (v && v.soKids) return mode === 'KIDS';
   if (v && v.soMusica) return mode === 'MUSICA';
+  if (v && v.prio && mode === 'AOVIVO') return false;
   if (v && v.soAoVivo) return mode === 'AOVIVO' && !!v.grade && gradeOk(v.grade);
   if (mode === 'PADRAO') return true;
   if (mode === 'KIDS') return v.kids === true;
@@ -6550,7 +6551,7 @@ const CHANNELS = [
   const mm = (t) => { const a = String(t).split(':'); return (parseInt(a[0], 10) || 0) * 60 + (parseInt(a[1], 10) || 0); };
   CHANNELS.forEach((ch) => (ch.videos || []).forEach((v) => {
     const g = G[ch.name + '|' + v.id];
-    if (g) v.grade = { dia: g.dia || v.dia, f: (g.faixas || []).map((f) => [mm(f[0]), mm(f[1])]) };
+    if (g) { v.grade = { dia: g.dia || v.dia, f: (g.faixas || []).map((f) => [mm(f[0]), mm(f[1])]) }; v.prio = g.prio === 1; v.prioMax = parseInt(g.max, 10) || 0; }
   }));
 })();
 
@@ -7998,14 +7999,14 @@ function signalVideoStarted() {
   const vidNow = ch && ch.videos[channelState[currentChannel].videoIndex];
   if (vidNow) startStalledWatchdog(vidNow.id);
   if (plantaoState === 'pending') {
-    markPlantaoShown();
+    if (!_plantaoPrio) markPlantaoShown();
     _plantaoIniciou = Date.now();
     clearTimeout(_plantaoFimT);
-    _plantaoFimT = setTimeout(plantaoEncerrar, Math.max(1000, (PLANTAO_FIM_S + 1 - Math.max(0, lastReportedCurrentTime)) * 1000));
+    if (_plantaoFim > 0) _plantaoFimT = setTimeout(plantaoEncerrar, Math.max(1000, (_plantaoFim + 1 - Math.max(0, lastReportedCurrentTime)) * 1000));
     plantaoState = setTimeout(() => {
       plantaoState = null;
       plantaoBlockControls = false;
-      if (typeof unlockAchievement === 'function') unlockAchievement('sobrevivente');
+      if (!_plantaoPrio && typeof unlockAchievement === 'function') unlockAchievement('sobrevivente');
     }, 7000);
   }
   const revealMs = window.TV90_REVEAL_MS || 150;
@@ -8100,8 +8101,8 @@ window.addEventListener('message', (e) => {
           lastReportedCurrentTime = data.info.currentTime;
           lastReportedCurrentTimeAt = Date.now();
         }
-        if (_plantaoVolta && _plantaoIniciou && Date.now() - _plantaoIniciou > 5000 && data.info.currentTime >= PLANTAO_FIM_S
-            && data.info.currentTime < PLANTAO_FIM_S + 10 && !proactiveEndTriggered && plantaoNaTela()) {
+        if (_plantaoVolta && _plantaoFim > 0 && _plantaoIniciou && Date.now() - _plantaoIniciou > 5000 && data.info.currentTime >= _plantaoFim
+            && data.info.currentTime < _plantaoFim + 10 && !proactiveEndTriggered && plantaoNaTela()) {
           plantaoEncerrar();
           return;
         }
@@ -13339,15 +13340,16 @@ let plantaoState = null;
 const PLANTAO_ID = '9h0IEoYdXXE';
 var _plantaoVolta = null;
 const PLANTAO_FIM_S = 43;
+var _plantaoId = PLANTAO_ID, _plantaoFim = PLANTAO_FIM_S, _plantaoPrio = false;
 var _plantaoIniciou = 0, _plantaoFimT = null;
 function plantaoEncerrar() {
   clearTimeout(_plantaoFimT); _plantaoFimT = null;
   if (!powered || !_plantaoVolta || !plantaoNaTela() || proactiveEndTriggered) return;
   proactiveEndTriggered = true;
-  console.log('[Canal 90] Plantão chegou aos ' + PLANTAO_FIM_S + 's: voltando ao programa');
+  console.log('[Canal 90] Plantão chegou aos ' + _plantaoFim + 's: voltando ao programa');
   goToNextVideoInChannel();
 }
-function plantaoNaTela() { return ytIdNaTela() === PLANTAO_ID; }
+function plantaoNaTela() { return ytIdNaTela() === _plantaoId; }
 function isPlantaoShown() {
   try { return localStorage.getItem(PLANTAO_KEY) === '1'; } catch (e) { return false; }
 }
@@ -13358,12 +13360,18 @@ function markPlantaoShown() {
 let plantaoBlockControls = false;
 function isPlantaoBlocking() { return plantaoBlockControls; }
 
-function triggerLivePlantao() {
-  if (isPlantaoShown()) return;
-  const ch = CHANNELS[currentChannel];
-  if (!ch || ch.name !== 'GLOBO') return;
-  if (currentMode === 'KIDS') return;
+function triggerLivePlantao(opts) {
+  const prio = !!(opts && opts.prio);
+  if (!prio) {
+    if (isPlantaoShown()) return;
+    const ch = CHANNELS[currentChannel];
+    if (!ch || ch.name !== 'GLOBO') return;
+    if (currentMode === 'KIDS') return;
+  }
   if (plantaoState !== null) return;
+  _plantaoPrio = prio;
+  _plantaoId = prio ? opts.id : PLANTAO_ID;
+  _plantaoFim = prio ? (parseInt(opts.max, 10) || 0) : PLANTAO_FIM_S;
   const playerEl = document.getElementById('player');
   if (!playerEl) return;
 
@@ -13420,12 +13428,12 @@ function triggerLivePlantao() {
     setTimeout(killCaptions, 1800);
   };
   if (reusar) {
-    ytTrocaNoPlayer(PLANTAO_ID, 0);
+    ytTrocaNoPlayer(_plantaoId, 0);
     aoCarregar();
   } else {
     const iframe = document.createElement('iframe');
     iframe.id = 'ytplayer';
-    ytSetSrc(iframe, buildYouTubeUrl(PLANTAO_ID, 0));
+    ytSetSrc(iframe, buildYouTubeUrl(_plantaoId, 0));
     iframe.setAttribute('frameborder', '0');
     iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
     iframe.setAttribute('allowfullscreen', '');
@@ -13439,6 +13447,71 @@ function triggerLivePlantao() {
 
   setTimeout(() => { plantaoBlockControls = false; }, 15000);
 }
+
+
+/* ===== Prioridade (estilo Plantão): interrompe, toca e volta de onde parou ===== */
+const PRIO_KEY = 'tv90_prio_slots';
+const _brFmtD = (() => {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }); }
+  catch (e) { return null; }
+})();
+function brDateStr(offsetDays) {
+  const d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+  try { return _brFmtD.format(d); } catch (e) { return d.toISOString().slice(0, 10); }
+}
+function prioJanelas(g) {
+  const n = brNow(), out = [];
+  const ontem = DAY_CODES[(DAY_CODES.indexOf(n.day) + 6) % 7];
+  const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  (g.f || []).forEach((f) => {
+    const s0 = f[0], e0 = f[1];
+    let data = null;
+    if (s0 === e0 || (s0 === 0 && e0 >= 1440)) { if (diaOk(g.dia, n.day)) data = brDateStr(0); }
+    else if (s0 < e0) { if (n.min >= s0 && n.min < e0 && diaOk(g.dia, n.day)) data = brDateStr(0); }
+    else if (n.min >= s0) { if (diaOk(g.dia, n.day)) data = brDateStr(0); }
+    else if (n.min < e0) { if (diaOk(g.dia, ontem)) data = brDateStr(-1); }
+    if (data) out.push(data + '@' + hm(s0));
+  });
+  return out;
+}
+function prioLer() { try { return JSON.parse(localStorage.getItem(PRIO_KEY) || '{}'); } catch (e) { return {}; } }
+function prioMarca(k, vid) {
+  try {
+    const o = prioLer(), lim = brDateStr(-7);
+    Object.keys(o).forEach((x) => { const d = (x.split('|')[1] || '').split('@')[0]; if (d && d < lim) delete o[x]; });
+    o[k] = vid;
+    localStorage.setItem(PRIO_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+window.tv90PrioReset = function () { try { localStorage.removeItem(PRIO_KEY); } catch (e) {} };
+function prioVigiar() {
+  if (typeof powered === 'undefined' || !powered) return;
+  if (currentMode !== 'AOVIVO' || plantaoState !== null || plantaoBlockControls) return;
+  if (typeof isTransitioning !== 'undefined' && isTransitioning) return;
+  if (typeof onEsc === 'function' && onEsc()) return;
+  if (document.body.classList.contains('game-active')) return;
+  if (lateNightSession && lateNightSession.active) return;
+  const ch = CHANNELS[currentChannel];
+  if (!ch || ch.hidden || !ch.videos) return;
+  // disputas: cada horário de início de faixa (por dia) sorteia UM programa entre os que estão nele
+  const disputas = {};
+  for (const v of ch.videos) {
+    if (!v.prio || !v.grade) continue;
+    prioJanelas(v.grade).forEach((k) => { (disputas[k] = disputas[k] || new Set()).add(v); });
+  }
+  const feitas = prioLer();
+  for (const k of Object.keys(disputas).sort()) {
+    const slot = ch.name + '|' + k;
+    if (feitas[slot]) continue;
+    const lista = Array.from(disputas[k]);
+    const v = lista[Math.floor(Math.random() * lista.length)];
+    prioMarca(slot, v.id);
+    console.log('[Canal 90] PRIORIDADE ' + slot + ': sorteado ' + v.id + ' entre ' + lista.length);
+    triggerLivePlantao({ prio: true, id: v.id, max: v.prioMax || 0 });
+    return;
+  }
+}
+setInterval(prioVigiar, 5000);
 
 const ACH_STORE_KEY    = 'canal90_achievements';
 const ACH_PROGRESS_KEY = 'canal90_ach_progress';
