@@ -1007,6 +1007,8 @@ if (/[?&]cast(=|&|$)/.test(location.search) && window.top === window) {
   #menuOverlay.um .um-grid.um-c4 { grid-template-columns: repeat(4, 1fr); gap: 2cqh; }
   #menuOverlay.um .um-c4 .um-tile { font-size: clamp(9px, 5.4cqh, 54px); gap: 1cqh; }
   #menuOverlay.um .um-c4 .um-tile .um-ico { width: 12cqh; height: 12cqh; }
+  #menuOverlay.um .um-c4 .um-tile .um-lbl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-align: center; line-height: 1.05; overflow-wrap: break-word; font-size: .78em; }
+  #menuOverlay.um .um-c4 .um-tile .um-lbl.lg { font-size: .62em; }
   #menuOverlay.um .um-num { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-style: normal; font-weight: normal; font-size: 12cqh; line-height: 1; letter-spacing: 0; text-shadow: 0 0 6px rgba(var(--txr, 0,255,0),.6); }
   #menuOverlay.um .um-tile.focused .um-num, #menuOverlay.um .um-tile:hover .um-num { text-shadow: 0 0 6px rgba(255,0,255,.8); }
   #menuOverlay.um .um-grid.um-r1 { flex: 0 0 46%; margin: auto 0; }
@@ -5382,7 +5384,7 @@ function pickRandomKidsVideo(opts) {
 
 /* ===== Canais por série/banda (modos Kids e Música) ===== */
 const poolIdx = { KIDS: 0, MUSICA: 0 };
-const SERIES_PAGE = 4;
+function seriesPage() { return currentMode === 'KIDS' ? 6 : 4; }
 let _serCache = null, _poolSet = null, canaisPage = 0;
 function poolSeries(mode) {
   mode = mode || currentMode;
@@ -9231,7 +9233,7 @@ function umModel(scr) {
     case 'root': {
       const t = [T('modos', 'modes', 'Modos', 'Escolha o modo de funcionamento da sua TV')];
       { const pool = isPoolMode(), sr = pool ? poolSeries() : null, off = pool && !sr;
-        t.push(T('canais', 'antenna', sr ? (currentMode === 'MUSICA' ? 'Bandas' : 'Séries') : 'Canais', off ? 'Só nos modos Clássico e Ao Vivo' : 'Escolha o canal direto', { dis: off, sv: off })); }
+        t.push(T('canais', 'antenna', sr && currentMode === 'MUSICA' ? 'Bandas' : 'Canais', off ? 'Só nos modos Clássico e Ao Vivo' : 'Escolha o canal direto', { dis: off, sv: off })); }
       if (!cast) t.push(T('jogos', 'games', 'Jogos', 'Que tal uma jogatina?'));
       t.push(T('funcoes', 'funcs', 'Funções', 'Tela cheia, Relógio, Timer, Info...'));
       if (!chromecast) t.push(T('config', 'picture', 'Imagem', 'Contraste, Brilho, Cor, Nitidez...'));
@@ -9242,8 +9244,19 @@ function umModel(scr) {
     case 'canais': {
       const serP = isPoolMode() ? poolSeries() : null;
       if (serP) {
-        const PG = SERIES_PAGE, pages = Math.ceil(serP.length / PG), pg = Math.min(canaisPage, pages - 1);
+        const PG = seriesPage(), pages = Math.ceil(serP.length / PG), pg = Math.min(canaisPage, pages - 1);
         const cur = Math.min(poolIdx[currentMode] || 0, serP.length - 1);
+        if (currentMode === 'KIDS') {
+          const tiles = serP.slice(pg * PG, pg * PG + PG).map((sr, k) => {
+            const i = pg * PG + k;
+            return T('serie-' + i, '', sr.name, '', { num: String(sr.number).padStart(2, '0'), on: i === cur, cur: i === cur, tag: i === cur ? 'ATUAL' : '' });
+          });
+          if (pages > 1) {
+            tiles.push(T('canais-pg-prev', '', 'Anterior', '', { num: '\u2039' }));
+            tiles.push(T('canais-pg-next', '', 'Próxima', '', { num: '\u203a' }));
+          }
+          return { title: pages > 1 ? 'CANAIS ' + (pg + 1) + '/' + pages : 'CANAIS', cols: 4, items: tiles, back: back() };
+        }
         const rows = serP.slice(pg * PG, pg * PG + PG).map((sr, k) => {
           const i = pg * PG + k;
           return T('serie-' + i, '', String(sr.number).padStart(2, '0') + '  ' + sr.name, '', { on: i === cur, cur: i === cur, rk: 'txt', right: i === cur ? 'NO AR' : '' });
@@ -9565,7 +9578,7 @@ function handleMenuAction(action) {
     const ms = /^serie-(\d+)$/.exec(action);
     if (ms) { closeMenu(); poolGoSeries(parseInt(ms[1], 10)); return; }
     if (action === 'canais-pg-prev' || action === 'canais-pg-next') {
-      const sr = poolSeries(), pages = Math.max(1, Math.ceil((sr ? sr.length : 0) / SERIES_PAGE));
+      const sr = poolSeries(), pages = Math.max(1, Math.ceil((sr ? sr.length : 0) / seriesPage()));
       canaisPage = (canaisPage + (action === 'canais-pg-next' ? 1 : -1) + pages) % pages;
       renderMenu(); return;
     }
@@ -9574,7 +9587,7 @@ function handleMenuAction(action) {
     const again = () => { if (menuOpen) renderMenu(); };
     const bottom = (act) => { closeMenu(); const l = document.querySelector(`.site-menu [data-action="${act}"]`); if (l) l.click(); };
     switch (action) {
-      case 'canais': canaisPage = (isPoolMode() && poolSeries()) ? Math.floor((poolIdx[currentMode] || 0) / SERIES_PAGE) : 0; menuScreen = 'canais'; renderMenu(); return;
+      case 'canais': canaisPage = (isPoolMode() && poolSeries()) ? Math.floor((poolIdx[currentMode] || 0) / seriesPage()) : 0; menuScreen = 'canais'; renderMenu(); return;
       case 'func-clock': if (salaCtx) window.salaSetClock(!salaCtx.clockOn()); else toggleClock(); again(); return;
       case 'func-mute': toggleMute(); again(); return;
       case 'func-fullscreen': toggleFullscreen(); setTimeout(again, 350); setTimeout(again, 900); return;
