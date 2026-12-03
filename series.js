@@ -282,6 +282,7 @@ window.TV90_SERIES = {
    "8prmkJPDY0w",
    "LVE17tSApHI",
    "am5CynyrLKA",
+   "-HiYK9Jj0sg",
    "92WKgAqgb7k",
    "SAfFr2dLG_I",
    "t6aIOZR1d94",
@@ -714,9 +715,6 @@ window.TV90_SERIES = {
    "XHBSopv0nC8",
    "21bsXvEnlXo"
   ],
-  "TROQUE DE LUGAR COMIGO!": [
-   "-HiYK9Jj0sg"
-  ],
   "TURMA DA MÔNICA": [
    "J56oSihdljg"
   ],
@@ -731,6 +729,9 @@ window.TV90_SERIES = {
    "J_1oBWAUNlI",
    "A_HKq4NAkHE",
    "ZFYEGQsq97s"
+  ],
+  "TV CULTURA ENTRANDO NO AR EM": [
+   "YYzoxNucQPU"
   ],
   "UM DIA DE CRIANÇA": [
    "6Q41iDhYVO0"
