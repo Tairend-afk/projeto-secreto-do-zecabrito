@@ -1009,6 +1009,28 @@ if (/[?&]cast(=|&|$)/.test(location.search) && window.top === window) {
   #menuOverlay.um .um-c4 .um-tile .um-ico { width: 12cqh; height: 12cqh; }
   #menuOverlay.um .um-c4 .um-tile .um-lbl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-align: center; line-height: 1.05; overflow-wrap: break-word; font-size: .78em; }
   #menuOverlay.um .um-c4 .um-tile .um-lbl.lg { font-size: .62em; }
+  .adm-back { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.74); display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .adm-back[hidden] { display: none; }
+  .adm-box { background: #0b1a1f; color: #c9f5d6; border: 2px solid #39ff14; box-shadow: 0 0 24px rgba(57,255,20,.35); padding: 16px 18px; width: min(540px, 100%); max-height: 94vh; overflow: auto; font: 17px/1.35 "VT323", "Courier New", monospace; }
+  .adm-title { color: #39ff14; font-size: 26px; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 0 8px rgba(57,255,20,.5); }
+  .adm-sub { color: #ff3df2; margin: 12px 0 4px; font-size: 19px; }
+  .adm-box label { display: grid; gap: 3px; color: #6f9a8a; margin-bottom: 8px; }
+  .adm-box input { font: inherit; color: #c9f5d6; background: #06141a; border: 1px solid #1f4650; padding: 6px 8px; }
+  .adm-box button { font: inherit; color: #c9f5d6; background: #06141a; border: 1px solid #1f4650; padding: 6px 10px; cursor: pointer; }
+  .adm-box button:hover { border-color: #39ff14; color: #39ff14; }
+  .adm-go { border-color: #ff3df2 !important; color: #ff3df2 !important; }
+  .adm-big { width: 100%; padding: 12px !important; font-size: 20px !important; background: #39ff14 !important; color: #031a05 !important; border-color: #39ff14 !important; margin: 6px 0; }
+  .adm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 6px 0; }
+  .adm-row label { margin-bottom: 0; }
+  .adm-chk { display: flex !important; align-items: center; gap: 6px !important; }
+  .adm-chk input { width: auto; }
+  .adm-st { padding: 6px 8px; border: 1px dashed #1f4650; margin-bottom: 6px; }
+  .adm-st b { color: #39ff14; font-weight: normal; }
+  .adm-msg { min-height: 1.3em; color: #39ff14; margin: 4px 0; }
+  .adm-msg.e { color: #ff5c5c; }
+  .adm-hint { color: #6f9a8a; font-size: 15px; margin-top: 6px; }
+  .adm-badge { position: fixed; top: 8px; left: 8px; z-index: 99998; background: #ffd24d; color: #1a1400; padding: 4px 10px; font: 15px "VT323", "Courier New", monospace; cursor: pointer; border-radius: 4px; box-shadow: 0 0 8px rgba(255,210,77,.6); }
+  .adm-badge[hidden] { display: none; }
   #menuOverlay.um .um-num { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-style: normal; font-weight: normal; font-size: 12cqh; line-height: 1; letter-spacing: 0; text-shadow: 0 0 6px rgba(var(--txr, 0,255,0),.6); }
   #menuOverlay.um .um-tile.focused .um-num, #menuOverlay.um .um-tile:hover .um-num { text-shadow: 0 0 6px rgba(255,0,255,.8); }
   #menuOverlay.um .um-grid.um-r1 { flex: 0 0 46%; margin: auto 0; }
@@ -4469,7 +4491,7 @@ if (/[?&]cast(=|&|$)/.test(location.search) && window.top === window) {
 
   <div class="screen" id="screen" data-config-filter="">
     <div class="video-wrap" style="--sig: 0.000;">
-      <div id="player" class="nocrop" style="--nc-tf: none; --nc-w: 782px; --nc-h: 880px; --nc-l: -109px; --nc-t: -220px; --nc-clip: none;"><iframe id="ytplayer" src="https://www.youtube-nocookie.com/embed/WYFeMqaSAz0?autoplay=1&amp;start=13&amp;controls=0&amp;rel=0&amp;modestbranding=1&amp;playsinline=1&amp;iv_load_policy=3&amp;cc_load_policy=0&amp;cc_lang_pref=zz&amp;hl=pt-BR&amp;fs=0&amp;disablekb=1&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fwww.tv90.com.br" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" referrerpolicy="strict-origin-when-cross-origin" data-tv90-vid="8prmkJPDY0w"></iframe></div>
+      <div id="player" class="nocrop" style="--nc-tf: none; --nc-w: 782px; --nc-h: 880px; --nc-l: -109px; --nc-t: -220px; --nc-clip: none;"></div>
     </div>
     <canvas class="ant-noise" id="antNoise" width="96" height="72" style="opacity: 0;"></canvas>
     <canvas class="static-canvas" id="staticCanvas" width="160" height="120"></canvas>
@@ -5216,20 +5238,45 @@ function poolMatch(v, m) { m = m || currentMode; return m === 'MUSICA' ? v.music
 
 const DAY_CODES = ['DOM','SEG','TER','QUA','QUI','SEX','SAB'];
 
-const _brFmt2 = (() => {
-  try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
+const _brFmtF = (() => {
+  try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); }
   catch (e) { return null; }
 })();
+const ADM_T_KEY = 'tv90_adm_time', ADM_OK_KEY = 'tv90_adm_ok';
+let admTime = (() => { try { return JSON.parse(sessionStorage.getItem(ADM_T_KEY)); } catch (e) { return null; } })();
+function admOk() { try { return sessionStorage.getItem(ADM_OK_KEY) === '1'; } catch (e) { return false; } }
+function admActive() { return !!(admTime && admTime.on && admOk()); }
+function admAddDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function admDow(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }
+function tvClockReal() {
+  const t = Date.now();
+  try {
+    const p = {};
+    _brFmtF.formatToParts(new Date(t)).forEach((x) => { p[x.type] = x.value; });
+    return { date: p.year + '-' + p.month + '-' + p.day, day: { Sun: 'DOM', Mon: 'SEG', Tue: 'TER', Wed: 'QUA', Thu: 'QUI', Fri: 'SEX', Sat: 'SAB' }[p.weekday], min: parseInt(p.hour, 10) * 60 + parseInt(p.minute, 10), sec: parseInt(p.second, 10) };
+  } catch (e) {
+    const u = new Date(t + new Date(t).getTimezoneOffset() * 60000 - 3 * 3600000);
+    return { date: u.getFullYear() + '-' + String(u.getMonth() + 1).padStart(2, '0') + '-' + String(u.getDate()).padStart(2, '0'), day: DAY_CODES[u.getDay()], min: u.getHours() * 60 + u.getMinutes(), sec: u.getSeconds() };
+  }
+}
+function tvClock() {
+  if (!admActive()) return tvClockReal();
+  const a = admTime;
+  let tot = a.sec0 + (a.running ? Math.floor((Date.now() - a.t0) / 1000) : 0);
+  const dOff = Math.floor(tot / 86400); tot -= dOff * 86400;
+  const date = admAddDays(a.date, dOff);
+  return { date, day: DAY_CODES[admDow(date)], min: Math.floor(tot / 60), sec: tot % 60 };
+}
+function tvDate() {
+  if (!admActive()) return new Date();
+  const c = tvClock(), p = c.date.split('-');
+  return new Date(+p[0], +p[1] - 1, +p[2], Math.floor(c.min / 60), c.min % 60, c.sec);
+}
 let _brC = null;
 function brNow() {
   const t = Date.now();
   if (_brC && t - _brC.t < 1000) return _brC.v;
-  let v;
-  try {
-    const p = {};
-    _brFmt2.formatToParts(new Date(t)).forEach((x) => { p[x.type] = x.value; });
-    v = { day: { Sun: 'DOM', Mon: 'SEG', Tue: 'TER', Wed: 'QUA', Thu: 'QUI', Fri: 'SEX', Sat: 'SAB' }[p.weekday], min: parseInt(p.hour, 10) * 60 + parseInt(p.minute, 10) };
-  } catch (e) { const d = new Date(t); v = { day: DAY_CODES[d.getDay()], min: d.getHours() * 60 + d.getMinutes() }; }
+  const c = tvClock(), v = { day: c.day, min: c.min };
   _brC = { t, v };
   return v;
 }
@@ -5348,6 +5395,7 @@ function pickRandomKidsVideo(opts) {
   const exclV  = (typeof opts.excludeVideoIdx === 'number') ? opts.excludeVideoIdx : -1;
   const _cs = poolCurSeries(mode);
   const only = _cs ? _cs.ids : null;
+  if (mode === 'KIDS' && _cs && _cs.ord && _cs.ord.length) { const o = kidsPickOrdenado(_cs, exclCh, exclV); if (o) return o; }
   let candidates = [];
   for (let chIdx = 0; chIdx < CHANNELS.length; chIdx++) {
     const ch = CHANNELS[chIdx];
@@ -5382,6 +5430,64 @@ function pickRandomKidsVideo(opts) {
   return pick;
 }
 
+/* ===== Kids: episódios na ordem do agrupador, continuando de onde parou ===== */
+const KIDS_PROG_KEY = 'tv90_kids_prog';
+function kidsProgLer() { try { return JSON.parse(localStorage.getItem(KIDS_PROG_KEY) || '{}'); } catch (e) { return {}; } }
+function kidsProgGrava(nome, id, pos) {
+  try { const o = kidsProgLer(); o[nome] = { id, pos: Math.max(0, Math.floor(pos || 0)) }; localStorage.setItem(KIDS_PROG_KEY, JSON.stringify(o)); } catch (e) {}
+}
+function kidsOrdenado() {
+  if (currentMode !== 'KIDS') return null;
+  const cs = poolCurSeries('KIDS');
+  return (cs && cs.ord && cs.ord.length) ? cs : null;
+}
+function kidsAchaPos(id) {
+  for (let c = 0; c < CHANNELS.length; c++) {
+    const ch = CHANNELS[c];
+    if (!ch.videos || ch.hidden) continue;
+    for (let v = 0; v < ch.videos.length; v++) {
+      const x = ch.videos[v];
+      if (x && x.id === id && poolMatch(x, 'KIDS') && !(brokenVideos && brokenVideos.has(c + ':' + v))) return { chIdx: c, vIdx: v, id };
+    }
+  }
+  return null;
+}
+function kidsPickOrdenado(cs, exclCh, exclV) {
+  const ord = cs.ord, n = ord.length;
+  let alvo = 0;
+  if (exclCh >= 0 && exclV >= 0 && CHANNELS[exclCh] && CHANNELS[exclCh].videos && CHANNELS[exclCh].videos[exclV]) {
+    const i = ord.indexOf(CHANNELS[exclCh].videos[exclV].id);
+    alvo = i >= 0 ? (i + 1) % n : 0;
+  } else {
+    const p = kidsProgLer()[cs.name];
+    const i = p ? ord.indexOf(p.id) : -1;
+    alvo = i >= 0 ? i : 0;
+  }
+  for (let k = 0; k < n; k++) { const r = kidsAchaPos(ord[(alvo + k) % n]); if (r) return r; }
+  return null;
+}
+function kidsStartPos(id) {
+  const cs = kidsOrdenado();
+  if (!cs) return null;
+  const p = kidsProgLer()[cs.name];
+  return (p && p.id === id) ? p.pos : 0;
+}
+function kidsProgTick() {
+  try {
+    if (!powered || currentMode !== 'KIDS' || !videoStartedPlaying) return;
+    if (typeof onEsc === 'function' && onEsc()) return;
+    const cs = kidsOrdenado();
+    if (!cs) return;
+    const st = channelState[currentChannel], v = CHANNELS[currentChannel].videos[st.videoIndex];
+    if (!v || !cs.ids.has(v.id)) return;
+    let pos = lastReportedCurrentTime > 0 ? lastReportedCurrentTime : 0;
+    if (currentVideoDuration > 0 && pos > currentVideoDuration - 20) pos = 0;
+    kidsProgGrava(cs.name, v.id, pos);
+  } catch (e) {}
+}
+setInterval(kidsProgTick, 5000);
+window.addEventListener('pagehide', kidsProgTick);
+
 /* ===== Canais por série/banda (modos Kids e Música) ===== */
 const poolIdx = { KIDS: 0, MUSICA: 0 };
 function seriesPage() { return currentMode === 'KIDS' ? 6 : 4; }
@@ -5402,12 +5508,12 @@ function poolSeries(mode) {
     const ids = (X[mode][name] || []).filter((id) => ok.has(id));
     if (!ids.length) return;
     ids.forEach((id) => used.add(id));
-    list.push({ name, ids: new Set(ids) });
+    list.push({ name, ids: new Set(ids), ord: ids });
   });
   const resto = Array.from(ok).filter((id) => !used.has(id));
   const coll = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
   list.sort((a, b) => coll.compare(a.name, b.name));
-  if (resto.length) list.push({ name: 'OUTROS', ids: new Set(resto) });
+  if (resto.length) list.push({ name: 'OUTROS', ids: new Set(resto), ord: resto });
   list.forEach((sr, i) => { sr.number = i + 1; });
   _serCache = _serCache || {};
   return (_serCache[mode] = list.length ? list : null);
@@ -6592,6 +6698,8 @@ function tuneToEgg() {
 const RANDOM_START_MIN = 5;
 const RANDOM_START_MAX = 120;
 function randomStartTime(id) {
+  const ks = (typeof kidsStartPos === 'function') ? kidsStartPos(id) : null;
+  if (ks !== null) return ks;
   if (typeof currentMode !== 'undefined' && currentMode === 'MUSICA') return 1;
   const d = id && window.TV90_CURTOS ? +window.TV90_CURTOS[id] : 0;
   if (d > 0) {
@@ -6961,11 +7069,22 @@ function ytToqueLiga() {
   try { stopStaticSound(); } catch (e) {}
   ytDiag('player pronto mas PARADO (navegador bloqueou o início) → libera o toque');
 }
+var _ytRecriouEm = 0;
+function ytRecria() {
+  if (Date.now() - _ytRecriouEm < 60000) return false;
+  _ytRecriouEm = Date.now();
+  try { clearTimeout(_ytToqueT); } catch (e) {}
+  console.warn('[Canal 90] Player parado: recriando do zero (como desligar e ligar)');
+  const pl = document.getElementById('player');
+  if (pl) pl.innerHTML = '';
+  try { loadCurrentChannel(); } catch (e) { return false; }
+  return true;
+}
 function ytToqueFim() { clearTimeout(_ytToqueT); if (document.body.classList.contains('yt-toque')) document.body.classList.remove('yt-toque'); }
 function ytPodeReusar() {
   if (typeof CAST_BRAIN !== 'undefined' && CAST_BRAIN) return false;
   const f = document.getElementById('ytplayer');
-  return !!(f && f.contentWindow && f.isConnected && !f.classList.contains('tv90-pre') && f.src && f.src !== 'about:blank');
+  return !!(f && f.contentWindow && f.isConnected && !f.classList.contains('tv90-pre') && f.src && f.src !== 'about:blank' && (_ytMsgN > 0 || Date.now() - _ytLoadedAt < 3000));
 }
 function ytTrocaNoPlayer(id, start) {
   const f = document.getElementById('ytplayer');
@@ -7392,7 +7511,7 @@ let lateNightSession = {
 let aoVivoChannelsVisited = new Set();
 
 function getTodayKey() {
-  const d = new Date();
+  const d = tvDate();
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
@@ -7415,7 +7534,7 @@ function tryActivateLateNightSession() {
   if (lateNightSession.active) return false;
   if (corujaoAlreadyHappenedToday()) return false;
   if (currentMode !== 'AOVIVO') return false;
-  const h = new Date().getHours();
+  const h = tvDate().getHours();
   if (h < 1 || h > 4) return false;
   lateNightSession.active = true;
   lateNightSession.channelsVisited = new Set();
@@ -7439,13 +7558,13 @@ let _especialVistoMem = '';
 function especialJaFoi() { return _especialVistoMem === getTodayKey() || (!ESPECIAL_TESTE && especialVisto()); }
 function especialJanela() {
   if (ESPECIAL_TESTE) return true;
-  const d = new Date(), h = d.getHours();
+  const d = tvDate(), h = d.getHours();
   return d.getDay() === ESPECIAL.dia && h >= ESPECIAL.de && h < ESPECIAL.ate;
 }
 function especialFechou() {
   if (!especialJaFoi()) return false;
   if (ESPECIAL_TESTE) return true;
-  const d = new Date();
+  const d = tvDate();
   return d.getDay() === ESPECIAL.dia && d.getHours() < 5;
 }
 function especialFim() {
@@ -7494,7 +7613,7 @@ function loadCurrentChannel() {
   _reusarUmaVez = false;
   Array.from(playerEl.childNodes).forEach((n) => { if (!(_pre && n === _pre.el) && n !== reuseEl) ytDispose(n); });
 
-  if (lateNightSession.active && new Date().getHours() > 4) endLateNightSession();
+  if (lateNightSession.active && tvDate().getHours() > 4) endLateNightSession();
   const especialAqui = currentMode === 'AOVIVO' && ch.name === ESPECIAL.canal && !ch.hidden;
   const especialVai = especialAqui && !especialJaFoi() && (especialNoAr || especialJanela());
   const corujaoOverride = especialVai || ((lateNightSession.active || (especialAqui && especialFechou())) && LATE_NIGHT_VIDEOS[ch.name]);
@@ -7567,6 +7686,7 @@ function loadCurrentChannel() {
     }
   } else {
     id = chosenVideo.id;
+    if (currentMode === 'KIDS') { const cs0 = kidsOrdenado(); if (cs0 && cs0.ids.has(id)) { const p0 = kidsProgLer()[cs0.name]; if (!p0 || p0.id !== id) kidsProgGrava(cs0.name, id, 0); } }
     preUse = preTake(currentChannel, state.videoIndex, id);
     if (preUse && preUse.rebase) { state.startOffset = preUse.start; state.startWallTime = Date.now(); }
     playFromTime = Math.max(0, Math.floor(currentVideoTimeOf(currentChannel)));
@@ -7665,7 +7785,7 @@ function loadCurrentChannel() {
       const falta = 4000 - (Date.now() - _ytLoadedAt);
       if (falta > 0) { _ytToqueT = setTimeout(bloqChk, falta + 30); return; }
       const jogo = (typeof pongActive !== 'undefined' && pongActive) || (typeof snakeActive !== 'undefined' && snakeActive) || (typeof enduroActive !== 'undefined' && enduroActive);
-      if (!jogo && !document.hidden && (_ytLastState === -1 || _ytLastState === 5)) ytToqueLiga();
+      if (!jogo && !document.hidden && (_ytLastState === -1 || _ytLastState === 5)) { if (!ytRecria()) ytToqueLiga(); }
       else if (Date.now() - iframeCreatedAtMs < 20000) _ytToqueT = setTimeout(bloqChk, 800);
     };
     _ytToqueT = setTimeout(bloqChk, 1500);
@@ -8284,7 +8404,7 @@ function preBoot() {
   window.__tv90Cue = 'none';
   try {
     const q = location.search;
-    if (window.top !== window || /[?&](sala|cast|embed|app)\b/.test(q) || /[?&]pre=0/.test(q)) return;
+    if (window.top !== window || /[?&](sala|cast|embed|app)\b/.test(q) || /[?&]pre=0/.test(q) || !/[?&]pre=1\b/.test(q)) return;
     if (document.body.classList.contains('sala-mode') || document.body.classList.contains('tv90-app')) return;
     if (powered || _pre) return;
     const off = +localStorage.getItem('tv90_cue_off') || 0;
@@ -8397,6 +8517,8 @@ function showNoSignal(on) {
   osdNoSignalEl.classList.toggle('visible', on);
 }
 
+/* a página nunca deve abrir com um player do YouTube tocando (a TV cria o player ao ligar) */
+(function () { try { const pl = document.getElementById('player'); if (pl) pl.querySelectorAll('iframe').forEach((f) => f.remove()); } catch (e) {} })();
 const clockEl = document.getElementById('clockDisplay');
 let clockVisible = false;
 let clockTimer = null;
@@ -8406,14 +8528,8 @@ const _brFmt = (() => {
   catch (e) { return null; }
 })();
 function brasiliaNow() {
-  const d = new Date();
-  if (_brFmt) {
-    const p = {};
-    _brFmt.formatToParts(d).forEach((x) => { p[x.type] = x.value; });
-    return { hh: p.hour, mm: p.minute, ss: parseInt(p.second, 10) };
-  }
-  const u = new Date(d.getTime() + d.getTimezoneOffset() * 60000 - 3 * 3600000);
-  return { hh: String(u.getHours()).padStart(2, '0'), mm: String(u.getMinutes()).padStart(2, '0'), ss: u.getSeconds() };
+  const c = tvClock();
+  return { hh: String(Math.floor(c.min / 60)).padStart(2, '0'), mm: String(c.min % 60).padStart(2, '0'), ss: c.sec };
 }
 function updateClock() {
   const t = brasiliaNow();
@@ -8448,7 +8564,7 @@ function setPoweredVisual(on) {
 const MEMO_KEY = 'tv90_ultimo', MEMO_MS = 7 * 24 * 60 * 60 * 1000;
 let _salvaModo = null;
 function salvaModoOn() {
-  if (_salvaModo === null) { try { _salvaModo = localStorage.getItem('tv90_salva_modo') === '1'; } catch (e) { _salvaModo = false; } }
+  if (_salvaModo === null) { try { _salvaModo = localStorage.getItem('tv90_salva_modo') !== '0'; } catch (e) { _salvaModo = false; } }
   return _salvaModo;
 }
 function salvaModoSet(on) { _salvaModo = !!on; try { localStorage.setItem('tv90_salva_modo', on ? '1' : '0'); } catch (e) {} memoSalvar(); }
@@ -8474,31 +8590,52 @@ function memoSalvar() {
     localStorage.setItem(MEMO_KEY, JSON.stringify(o));
   } catch (e) {}
 }
+function memoModoLer() {
+  try {
+    const o = JSON.parse(localStorage.getItem(MEMO_KEY) || 'null');
+    return (o && typeof o.m === 'string') ? o : null;
+  } catch (e) { return null; }
+}
+function canalAleatorio(mode) {
+  mode = mode || currentMode;
+  if (isPoolMode(mode)) {
+    const ser = poolSeries(mode);
+    if (ser) poolIdx[mode] = Math.floor(Math.random() * ser.length);
+    const pick = pickRandomKidsVideo({ mode: mode });
+    if (pick) {
+      currentChannel = pick.chIdx;
+      const st = channelState[currentChannel];
+      st.videoIndex = pick.vIdx; st.startOffset = randomStartTime(pick.id); st.startWallTime = Date.now();
+    }
+    return;
+  }
+  const cand = [];
+  for (let i = 0; i < CH_REAL; i++) { const c = CHANNELS[i]; if (c && !c.hidden) cand.push(i); }
+  let bons = cand;
+  if (mode === 'AOVIVO') {
+    const com = cand.filter((i) => eligibleVideosOf(i).length > 0);
+    if (com.length) bons = com;
+  }
+  if (bons.length) currentChannel = bons[Math.floor(Math.random() * bons.length)];
+}
 function memoAplicar() {
   if (_memoFeito) return false;
   _memoFeito = true;
   try {
-    const o = memoLer();
-    let i = (o && o.c) ? CHANNELS.findIndex(c => c.name === o.c && !c.hidden) : -1;
-    if (i < 0) i = CHANNELS.findIndex(c => c.name === 'CULTURA' && !c.hidden);
-    if (i >= 0) currentChannel = i;
+    const o = memoModoLer();
     const m = o && o.m;
     if (salvaModoOn() && (m === 'AOVIVO' || m === 'KIDS' || m === 'MUSICA') && m !== currentMode) {
       currentMode = m;
       modoRotulo();
-      if (isPoolMode(m)) {
-        const pick = pickRandomKidsVideo({ mode: m });
-        if (pick) {
-          currentChannel = pick.chIdx;
-          const st = channelState[currentChannel];
-          st.videoIndex = pick.vIdx; st.startOffset = randomStartTime(pick.id); st.startWallTime = Date.now();
-        }
-      }
       _memoAvisar = true;
     }
+    canalAleatorio(currentMode);
   } catch (e) {}
   return true;
 }
+function memoSalvarSaindo() { try { memoSalvar(); } catch (e) {} }
+window.addEventListener('pagehide', memoSalvarSaindo);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') memoSalvarSaindo(); });
 function memoAviso() {
   if (!_memoAvisar) return;
   _memoAvisar = false;
@@ -8508,8 +8645,13 @@ function memoAviso() {
   } catch (e) {}
 }
 
+var _jaLigou = false;
 function powerOn() {
-  if (!powered) memoAplicar();
+  if (!powered) {
+    const primeira = memoAplicar();
+    if (!primeira && _jaLigou) canalAleatorio(currentMode);
+    _jaLigou = true;
+  }
   if (typeof checkCorujao === 'function') checkCorujao();
   if (typeof trackModeUsed === 'function') trackModeUsed(currentMode);
   if (powered) return;
@@ -8580,6 +8722,7 @@ function powerOff() {
   if (typeof cancelSleepTimer === "function") cancelSleepTimer(true);
   if (typeof hideMuteOsd === "function") hideMuteOsd();
   if (!powered) return;
+  memoSalvar();
   if (lateNightSession.active) {
     endLateNightSession();
   }
@@ -8689,6 +8832,7 @@ function changeChannel(direction, toIdx) {
     let back = null;
     const _ser = poolSeries();
     if (_ser) {
+      kidsProgTick();
       if (_poolSet != null) poolIdx[currentMode] = _poolSet;
       else if (!onEsc()) poolIdx[currentMode] = ((poolIdx[currentMode] || 0) + (direction < 0 ? -1 : 1) + _ser.length) % _ser.length;
       musicHist.length = 0;
@@ -9238,6 +9382,7 @@ function umModel(scr) {
       t.push(T('funcoes', 'funcs', 'Funções', 'Tela cheia, Relógio, Timer, Info...'));
       if (!chromecast) t.push(T('config', 'picture', 'Imagem', 'Contraste, Brilho, Cor, Nitidez...'));
       t.push(T('geral', 'gear', 'Config', 'Configurações gerais'));
+      if (!cast) t.push(T('admin', 'lock', 'Admin', 'Acesso restrito', { tag: admActive() ? 'MANUAL' : '' }));
       if (!cast) t.push(T('sair', 'exit', 'Sair', ''));
       return { title: 'MENU', cols: t.length > 6 ? 4 : 3, items: t };
     }
@@ -9587,6 +9732,7 @@ function handleMenuAction(action) {
     const again = () => { if (menuOpen) renderMenu(); };
     const bottom = (act) => { closeMenu(); const l = document.querySelector(`.site-menu [data-action="${act}"]`); if (l) l.click(); };
     switch (action) {
+      case 'admin': closeMenu(); admOpen(); return;
       case 'canais': canaisPage = (isPoolMode() && poolSeries()) ? Math.floor((poolIdx[currentMode] || 0) / seriesPage()) : 0; menuScreen = 'canais'; renderMenu(); return;
       case 'func-clock': if (salaCtx) window.salaSetClock(!salaCtx.clockOn()); else toggleClock(); again(); return;
       case 'func-mute': toggleMute(); again(); return;
@@ -13468,10 +13614,7 @@ const _brFmtD = (() => {
   try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }); }
   catch (e) { return null; }
 })();
-function brDateStr(offsetDays) {
-  const d = new Date(Date.now() + (offsetDays || 0) * 86400000);
-  try { return _brFmtD.format(d); } catch (e) { return d.toISOString().slice(0, 10); }
-}
+function brDateStr(offsetDays) { return admAddDays(tvClock().date, offsetDays || 0); }
 function prioJanelas(g) {
   const n = brNow(), out = [];
   const ontem = DAY_CODES[(DAY_CODES.indexOf(n.day) + 6) % 7];
@@ -13525,6 +13668,191 @@ function prioVigiar() {
   }
 }
 setInterval(prioVigiar, 5000);
+
+
+/* ===== Admin: login + relógio manual para testar o Ao Vivo ===== */
+const ADM_CFG = {"user":"admin","salt":"04af424a21d6224da940de6b97d6a76e","iter":40000,"hash":"7bbc55ae4219a4769a5d26aeebb4fb50a29e5b58f7d66caf92f9c1365ae07ecc"};
+const _SHA_K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256hex(msg) {
+  const bytes = new TextEncoder().encode(msg), len = bytes.length;
+  const n = ((len + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(n); m.set(bytes); m[len] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(n - 4, (len * 8) >>> 0); dv.setUint32(n - 8, Math.floor(len * 8 / 4294967296));
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let i = 0; i < n; i += 64) {
+    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const x = w[t - 15], y = w[t - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let t = 0; t < 64; t++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const t1 = (h + S1 + ((e & f) ^ (~e & g)) + _SHA_K[t] + w[t]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+function admDerive(user, pass, salt, iter) {
+  let h = sha256hex(salt + '|' + user + '|' + pass);
+  for (let i = 0; i < iter; i++) h = sha256hex(h + salt);
+  return h;
+}
+
+const ADM_FAIL_KEY = 'tv90_adm_fail';
+let _admEl = null;
+const _pad2 = (n) => String(n).padStart(2, '0');
+function admFalhas() { try { return JSON.parse(localStorage.getItem(ADM_FAIL_KEY)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+function admGravaFalhas(o) { try { localStorage.setItem(ADM_FAIL_KEY, JSON.stringify(o)); } catch (e) {} }
+function admFmt(c) { const p = c.date.split('-'); return c.day + ' ' + p[2] + '/' + p[1] + ' ' + _pad2(Math.floor(c.min / 60)) + ':' + _pad2(c.min % 60) + ':' + _pad2(c.sec); }
+function admSalva() {
+  try { sessionStorage.setItem(ADM_T_KEY, JSON.stringify(admTime)); } catch (e) {}
+  _brC = null;
+  if (typeof updateClock === 'function' && clockVisible) updateClock();
+  admTick();
+}
+function admEnsure() {
+  if (_admEl) return;
+  const el = document.createElement('div');
+  el.id = 'admModal'; el.className = 'adm-back'; el.hidden = true;
+  el.innerHTML = '<div class="adm-box" role="dialog" aria-modal="true"><div id="admBody"></div></div>';
+  document.body.appendChild(el);
+  ['keydown', 'keyup', 'keypress'].forEach((t) => el.addEventListener(t, (e) => {
+    e.stopPropagation();
+    if (t === 'keydown' && e.key === 'Escape') admClose();
+    if (t === 'keydown' && e.key === 'Enter' && e.target && (e.target.id === 'admUser' || e.target.id === 'admPass')) admLogin();
+  }));
+  el.addEventListener('click', (e) => {
+    if (e.target === el) { admClose(); return; }
+    const b = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (!b) return;
+    const a = b.getAttribute('data-a');
+    if (a === 'login') admLogin();
+    else if (a === 'close') admClose();
+    else if (a === 'toggle') admToggle();
+    else if (a === 'apply') admApply();
+    else if (a === 'shift') admShift(parseInt(b.getAttribute('data-v'), 10) || 0);
+    else if (a === 'prioreset') { window.tv90PrioReset(); admMsg('Sorteios de prioridade limpos. As prioridades podem disparar de novo.'); }
+    else if (a === 'logout') admLogout();
+  });
+  _admEl = el;
+}
+function admMsg(t, erro) { const m = document.getElementById('admMsg'); if (m) { m.textContent = t || ''; m.className = 'adm-msg' + (erro ? ' e' : ''); } }
+function admView(v) {
+  const body = document.getElementById('admBody');
+  if (v === 'login') {
+    body.innerHTML = '<div class="adm-title">ACESSO ADMIN</div>' +
+      '<label>Usuário<input id="admUser" autocomplete="off" spellcheck="false"></label>' +
+      '<label>Senha<input id="admPass" type="password" autocomplete="off"></label>' +
+      '<div id="admMsg" class="adm-msg"></div>' +
+      '<div class="adm-row"><button class="adm-go" data-a="login">Entrar</button><button data-a="close">Cancelar</button></div>';
+    setTimeout(() => { const u = document.getElementById('admUser'); if (u) u.focus(); }, 30);
+  } else {
+    body.innerHTML = '<div class="adm-title">ADMIN · TESTE DO AO VIVO</div>' +
+      '<div id="admSt" class="adm-st"></div>' +
+      '<button id="admBig" class="adm-big" data-a="toggle"></button>' +
+      '<div class="adm-sub">Horário manual (Brasília)</div>' +
+      '<div class="adm-row"><label>Data<input type="date" id="admD"></label><label>Hora<input type="time" step="1" id="admT"></label><label class="adm-chk"><input type="checkbox" id="admF"> Congelar</label></div>' +
+      '<div class="adm-row"><button class="adm-go" data-a="apply">Aplicar horário manual</button></div>' +
+      '<div class="adm-row">' + [['-1h', -3600], ['-15min', -900], ['-1min', -60], ['+1min', 60], ['+15min', 900], ['+1h', 3600], ['+1 dia', 86400]].map((x) => '<button data-a="shift" data-v="' + x[1] + '">' + x[0] + '</button>').join('') + '</div>' +
+      '<div class="adm-sub">Ferramentas</div>' +
+      '<div class="adm-row"><button data-a="prioreset">Limpar sorteios de prioridade</button></div>' +
+      '<div class="adm-hint">Depois de mudar o horário, a TV só reavalia o programa quando ele termina ou quando você troca de canal. As prioridades são conferidas a cada 5 segundos. Em horário manual, o relógio da tela e o Ao Vivo seguem o horário escolhido.</div>' +
+      '<div id="admMsg" class="adm-msg"></div>' +
+      '<div class="adm-row"><button data-a="logout">Sair do admin</button><button data-a="close">Fechar</button></div>';
+    admFill();
+  }
+  admTick();
+}
+function admFill() {
+  const c = tvClock(), d = document.getElementById('admD'), t = document.getElementById('admT'), f = document.getElementById('admF');
+  if (d) d.value = c.date;
+  if (t) t.value = _pad2(Math.floor(c.min / 60)) + ':' + _pad2(c.min % 60) + ':' + _pad2(c.sec);
+  if (f) f.checked = !!(admTime && admTime.running === false);
+}
+function admOpen() {
+  admEnsure();
+  admView(admOk() ? 'painel' : 'login');
+  _admEl.hidden = false;
+}
+function admClose() { if (_admEl) _admEl.hidden = true; }
+function admLogin() {
+  const f = admFalhas(), agora = Date.now();
+  if (f.until > agora) { const d = new Date(f.until); admMsg('Muitas tentativas. Tente de novo às ' + _pad2(d.getHours()) + ':' + _pad2(d.getMinutes()) + '.', true); return; }
+  const u = (document.getElementById('admUser').value || '').trim().toLowerCase(), p = document.getElementById('admPass').value || '';
+  admMsg('Verificando…');
+  setTimeout(() => {
+    const h = admDerive(u, p, ADM_CFG.salt, ADM_CFG.iter);
+    if (u === ADM_CFG.user && h === ADM_CFG.hash) {
+      try { sessionStorage.setItem(ADM_OK_KEY, '1'); } catch (e) {}
+      admGravaFalhas({ n: 0, until: 0 });
+      admView('painel');
+      return;
+    }
+    const n = f.n + 1;
+    if (n >= 5) { admGravaFalhas({ n: 0, until: Date.now() + 5 * 60000 }); admMsg('Muitas tentativas. Bloqueado por 5 minutos.', true); }
+    else { admGravaFalhas({ n, until: 0 }); admMsg('Usuário ou senha incorretos. Restam ' + (5 - n) + ' tentativa(s).', true); }
+    const pw = document.getElementById('admPass'); if (pw) pw.value = '';
+  }, 30);
+}
+function admLogout() {
+  try { sessionStorage.removeItem(ADM_OK_KEY); sessionStorage.removeItem(ADM_T_KEY); } catch (e) {}
+  admTime = null;
+  admClose();
+  admSalva();
+}
+function admToggle() {
+  if (admActive()) {
+    const c = tvClock();
+    admTime = { on: false, date: c.date, sec0: c.min * 60 + c.sec, t0: Date.now(), running: admTime.running !== false };
+  } else if (admTime && admTime.date) {
+    admTime.on = true; admTime.t0 = Date.now();
+  } else {
+    const c = tvClockReal();
+    admTime = { on: true, date: c.date, sec0: c.min * 60 + c.sec, t0: Date.now(), running: true };
+  }
+  admSalva(); admFill();
+}
+function admApply() {
+  const d = document.getElementById('admD').value, t = document.getElementById('admT').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}(:\d{2})?$/.test(t)) { admMsg('Preencha a data e a hora.', true); return; }
+  const q = t.split(':');
+  admTime = { on: true, date: d, sec0: (+q[0]) * 3600 + (+q[1]) * 60 + (+(q[2] || 0)), t0: Date.now(), running: !document.getElementById('admF').checked };
+  admSalva(); admMsg('Horário manual aplicado.');
+}
+function admShift(sec) {
+  const c = tvClock();
+  admTime = { on: true, date: c.date, sec0: c.min * 60 + c.sec + sec, t0: Date.now(), running: !(admTime && admTime.running === false) };
+  admSalva(); admFill();
+}
+function admTick() {
+  const b = document.getElementById('admBadge');
+  if (b) {
+    if (admActive()) { b.hidden = false; b.textContent = '\u23f1 HORÁRIO MANUAL · ' + admFmt(tvClock()) + (admTime.running ? '' : ' (congelado)'); }
+    else b.hidden = true;
+  }
+  const st = document.getElementById('admSt'), big = document.getElementById('admBig');
+  if (st && _admEl && !_admEl.hidden) {
+    st.innerHTML = 'Horário em uso: <b>' + (admActive() ? 'MANUAL' : 'COMPUTADOR') + '</b> · ' + admFmt(tvClock()) + (admActive() && !admTime.running ? ' (congelado)' : '');
+  }
+  if (big) big.textContent = admActive() ? '\u21a9 Usar o horário do computador' : '\u23f1 Usar o horário manual';
+}
+(function () {
+  const b = document.createElement('div');
+  b.id = 'admBadge'; b.className = 'adm-badge'; b.hidden = true; b.title = 'Abrir o painel admin';
+  b.addEventListener('click', admOpen);
+  document.body.appendChild(b);
+  setInterval(admTick, 1000);
+  admTick();
+})();
 
 const ACH_STORE_KEY    = 'canal90_achievements';
 const ACH_PROGRESS_KEY = 'canal90_ach_progress';
