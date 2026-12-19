@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emulador TV 90</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 16px/1.4 Arial, sans-serif; overflow: hidden; cursor: none; }
+  #game { width: 100%; height: 100%; }
+  .msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #000; z-index: 9; }
+  .msg div { max-width: 560px; }
+  .msg b { color: #ffd21f; }
+  /* esconde a barra e os menus do emulador: tudo pelo teclado */
+  .ejs_menu_bar, .ejs_context_menu, .ejs_virtualGamepad_parent, .ejs_settings_parent { display: none !important; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var core = q.get('core') || '', rom = q.get('rom') || '', nome = q.get('nome') || 'Jogo';
+  var CORES = ['nes', 'snes', 'segaMD', 'segaMS', 'gb', 'atari2600'];
+  function aviso(html) { var d = document.createElement('div'); d.className = 'msg'; d.innerHTML = '<div>' + html + '<br><br>Aperte <b>ESC</b> para voltar.</div>'; document.body.appendChild(d); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // ESC sempre volta ao menu do TV 90 Station (capturado antes do emulador)
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); try { parent.postMessage({ tv90: 'sair' }, location.origin); } catch (x) {} }
+  }, true);
+  // controle: botão central (PS / Xbox / Home) ou Select + Start juntos (meio segundo) voltam ao menu
+  (function vigiaControle() {
+    var desde = 0, homeAnt = true;
+    function sair() { try { parent.postMessage({ tv90: 'sair' }, location.origin); } catch (x) {} }
+    function loop() {
+      try {
+        var gs = navigator.getGamepads ? navigator.getGamepads() : [], junto = false, home = false;
+        for (var i = 0; i < gs.length; i++) {
+          var g = gs[i]; if (!g) continue;
+          if (g.buttons[8] && g.buttons[9] && g.buttons[8].pressed && g.buttons[9].pressed) junto = true;
+          if (g.buttons[16] && g.buttons[16].pressed) home = true;
+        }
+        if (home && !homeAnt) sair();
+        homeAnt = home;
+        if (junto) { if (!desde) desde = Date.now(); else if (Date.now() - desde > 500) { desde = 0; sair(); } }
+        else desde = 0;
+      } catch (e) {}
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  if (CORES.indexOf(core) < 0 || !rom) { aviso('Console ou arquivo do jogo não informado.'); return; }
+  var blob = /^blob:/.test(rom);
+  if (!blob && (!/^roms\//.test(rom) || /\.\.|:|\\/.test(rom))) { aviso('Caminho de jogo inválido: os arquivos precisam estar dentro da pasta <b>roms</b>.'); return; }
+  if (location.protocol === 'file:') { aviso('O emulador só funciona abrindo o site pelo servidor (<b>http://localhost</b>), não direto do arquivo.'); return; }
+  var url = blob ? rom : rom.split('/').map(encodeURIComponent).join('/');
+  function iniciar() {
+    window.EJS_player = '#game';
+    window.EJS_core = core;
+    window.EJS_gameUrl = url;
+    window.EJS_gameName = nome;
+    window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+    window.EJS_startOnLoaded = true;
+    window.EJS_language = 'pt-BR';
+    window.EJS_backgroundColor = '#000';
+    window.EJS_color = '#ffd21f';
+    window.EJS_volume = 0.8;
+    // botões pela posição, como no controle do SNES: baixo = B, direita = A, esquerda = Y, cima = X
+    // (vale para Xbox, PlayStation, Switch Pro, 8BitDo e controles genéricos no padrão do navegador)
+    var P1 = {
+      0: { value: 'x', value2: 'BUTTON_1' }, 1: { value: 's', value2: 'BUTTON_3' }, 2: { value: 'v', value2: 'SELECT' }, 3: { value: 'enter', value2: 'START' },
+      4: { value: 'up arrow', value2: 'DPAD_UP' }, 5: { value: 'down arrow', value2: 'DPAD_DOWN' }, 6: { value: 'left arrow', value2: 'DPAD_LEFT' }, 7: { value: 'right arrow', value2: 'DPAD_RIGHT' },
+      8: { value: 'z', value2: 'BUTTON_2' }, 9: { value: 'a', value2: 'BUTTON_4' }, 10: { value: 'q', value2: 'LEFT_TOP_SHOULDER' }, 11: { value: 'e', value2: 'RIGHT_TOP_SHOULDER' },
+      12: { value: 'tab', value2: 'LEFT_BOTTOM_SHOULDER' }, 13: { value: 'r', value2: 'RIGHT_BOTTOM_SHOULDER' }
+    };
+    var P2 = {};
+    Object.keys(P1).forEach(function (k) { P2[k] = { value: '', value2: P1[k].value2 }; });
+    window.EJS_defaultControls = { 0: P1, 1: P2, 2: {}, 3: {} };
+    window.EJS_Buttons = { playPause: false, restart: false, mute: false, settings: false, fullscreen: false, saveState: false, loadState: false, screenRecord: false, gamepad: false, cheat: false, volume: false, saveSavFiles: false, loadSavFiles: false, quickSave: false, quickLoad: false, screenshot: false, cacheManager: false, exitEmulation: false, netplay: false, diskButton: false, contextMenu: false };
+    var s = document.createElement('script');
+    s.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+    s.onerror = function () { aviso('Não consegui carregar o emulador (sem internet?).'); };
+    document.body.appendChild(s);
+  }
+  if (blob) { iniciar(); return; }
+  fetch(url, { method: 'HEAD' }).then(function (r) {
+    if (r.ok) iniciar();
+    else aviso('Arquivo não encontrado:<br><b>' + esc(rom) + '</b><br><br>Confira se a pasta <b>roms</b> do site tem as subpastas A, B, C... com as ROMs.');
+  }).catch(function () { iniciar(); });
+})();
+</script>
+</body>
+</html>
